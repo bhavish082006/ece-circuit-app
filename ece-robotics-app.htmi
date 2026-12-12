@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ECE & Robotics Lab — Turn an Idea into Hardware That Actually Works</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #192234;
+      --border: #263248;
+      --text: #e6edf7;
+      --muted: #93a4bf;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --code-bg: #070b12;
+      --radius: 12px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    code, pre { font-family: var(--font-mono); }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 15, 23, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      box-shadow: 0 0 10px var(--accent-2);
+    }
+    nav { display: flex; gap: 1.25rem; flex-wrap: wrap; font-size: 0.92rem; }
+    nav a { color: var(--muted); transition: color 0.2s; }
+    nav a:hover { color: var(--text); }
+
+    /* Container */
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 4rem 0 3rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4.5vw, 3.25rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      max-width: 820px;
+      margin-bottom: 1rem;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      color: var(--muted);
+      max-width: 680px;
+      font-size: 1.08rem;
+      margin-bottom: 1.75rem;
+    }
+    .hero-actions { display: flex; gap: 0.85rem; flex-wrap: wrap; }
+    .btn {
+      padding: 0.72rem 1.25rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.15s, background 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #04101d; }
+    .btn-primary:hover { background: #67cefa; }
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { background: var(--surface-2); }
+
+    /* Section Headings */
+    section { padding: 3.25rem 0; border-bottom: 1px solid var(--border); }
+    .sec-head { margin-bottom: 1.75rem; }
+    .sec-head h2 { font-size: 1.6rem; margin-bottom: 0.35rem; }
+    .sec-head p { color: var(--muted); font-size: 0.98rem; }
+
+    /* 4-Step Pipeline */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+    .card h3 { font-size: 1.08rem; margin-bottom: 0.45rem; }
+    .card p { color: var(--muted); font-size: 0.92rem; }
+
+    /* Interactive Hardware Bench */
+    .project-pills {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+    .pill {
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .pill.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .bench {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .bench-header {
+      padding: 1.1rem 1.25rem;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .bench-meta { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--accent-2);
+    }
+
+    .bench-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: #0e1420;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 0.75rem 1.15rem;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .bench-body { padding: 1.35rem; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Schematic SVG + Pinout Table */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+    @media (max-width: 820px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+    .diagram-box {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; background: rgba(255,255,255,0.02); }
+
+    /* Code Box */
+    .code-wrap { position: relative; }
+    .copy-btn {
+      position: absolute;
+      top: 0.65rem;
+      right: 0.65rem;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.78rem;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: #dbeafe;
+    }
+
+    /* Checklist & Debug */
+    .check-list { list-style: none; display: grid; gap: 0.65rem; }
+    .check-list li {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.75rem 0.95rem;
+      border-radius: 8px;
+      display: flex;
+      gap: 0.65rem;
+      align-items: flex-start;
+      font-size: 0.92rem;
+    }
+    .check-list input[type="checkbox"] { margin-top: 0.28rem; accent-color: var(--accent-2); }
+    .warn-box {
+      margin-top: 1rem;
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      font-size: 0.9rem;
+    }
+
+    /* Engineering Calculators */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.1rem;
+    }
+    .field { margin-bottom: 0.8rem; }
+    .field label {
+      display: block;
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 0.58rem 0.75rem;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+    }
+    .result-box {
+      margin-top: 0.75rem;
+      padding: 0.75rem;
+      border-radius: 8px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      color: var(--accent-2);
+    }
+
+    /* Idea-to-Blueprint Generator */
+    .blueprint-out {
+      margin-top: 1rem;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem;
+      font-size: 0.92rem;
+      white-space: pre-line;
+    }
+
+    footer {
+      padding: 2.25rem 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>ECE &amp; Robotics Lab</span>
+      </div>
+      <nav>
+        <a href="#workflow">Workflow</a>
+        <a href="#bench">Hardware Bench</a>
+        <a href="#calculators">Bench Calculators</a>
+        <a href="#idea-builder">Idea → Blueprint</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <span class="badge">OPEN-SOURCE ECE &amp; EMBEDDED ENGINEERING</span>
+      <h1>Turn an idea into <span>hardware that actually works.</span></h1>
+      <p>
+        Stop fighting mystery wiring and unverified tutorials. Every build here pairs exact pinouts,
+        pre-wiring math, tested ESP32/Arduino firmware, and step-by-step bring-up checks so your circuit
+        runs cleanly on the real bench.
+      </p>
+      <div class="hero-actions">
+        <a href="#bench" class="btn btn-primary">Explore Tested Builds</a>
+        <a href="#idea-builder" class="btn btn-secondary">Plan Your Custom Idea</a>
+      </div>
+    </section>
+
+    <!-- 4-Stage Method -->
+    <section id="workflow">
+      <div class="sec-head">
+        <h2>Why Hardware Fails — And How This Lab Fixes It</h2>
+        <p>Every project follows a strict 4-stage hardware verification flow before calling it done.</p>
+      </div>
+      <div class="pipeline-grid">
+        <div class="card">
+          <span class="step-num">STAGE 01 // BLOCK &amp; PINOUT</span>
+          <h3>Signal Chain &amp; Rail Clarity</h3>
+          <p>Exact GPIO assignments, 3.3V vs. 5V logic boundaries, pull-ups, and common ground paths—zero guesswork.</p>
+        </div>
+        <div class="card">
+          <span class="step-num">STAGE 02 // MATH BEFORE WIRING</span>
+          <h3>Verify Limits First</h3>
+          <p>Check voltage dividers, series resistors, regulator dissipation, and ADC scaling before powering the breadboard.</p>
+        </div>
+        <div class="card">
+          <span class="step-num">STAGE 03 // BRING-UP CHECKS</span>
+          <h3>Test Stage-by-Stage</h3>
+          <p>Validate power rails first, raw sensor frames second, and actuator/PID logic last to isolate faults fast.</p>
+        </div>
+        <div class="card">
+          <span class="step-num">STAGE 04 // SIGNAL &amp; CODE</span>
+          <h3>Hardware-Verified Firmware</h3>
+          <p>Clean, non-blocking embedded code paired with expected Serial Monitor outputs and failure fixes.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Hardware Bench -->
+    <section id="bench">
+      <div class="sec-head">
+        <h2>Interactive Hardware Bench</h2>
+        <p>Select a module to inspect its wiring diagram, calculations, bring-up checklist, and tested firmware.</p>
+      </div>
+
+      <div class="project-pills" id="projectPills">
+        <button class="pill active" data-proj="esp32_env">ESP32 + BME280 (I2C Telemetry)</button>
+        <button class="pill" data-proj="ultrasonic">HC-SR04 + 3.3V Level Divider</button>
+        <button class="pill" data-proj="motor_pid">DC Motor + L298N + Encoder</button>
+      </div>
+
+      <div class="bench">
+        <div class="bench-header">
+          <div>
+            <h3 id="projTitle">ESP32 + BME280 Environmental Node</h3>
+            <small id="projDesc" style="color: var(--muted);">Reliable 3.3V I2C sensor acquisition with bus-lock recovery.</small>
+          </div>
+          <div class="bench-meta" id="projTags">
+            <span class="tag">3.3V Logic</span>
+            <span class="tag">I2C (400 kHz)</span>
+            <span class="tag">ESP32 DevKit</span>
+          </div>
+        </div>
+
+        <div class="bench-tabs">
+          <button class="tab-btn active" data-tab="wiring">1. Diagram &amp; Pinout</button>
+          <button class="tab-btn" data-tab="math">2. Pre-Wiring Math</button>
+          <button class="tab-btn" data-tab="bringup">3. Bring-Up &amp; Debug</button>
+          <button class="tab-btn" data-tab="code">4. Tested Code</button>
+        </div>
+
+        <div class="bench-body">
+          <!-- Tab 1: Wiring -->
+          <div class="tab-panel active" id="tab-wiring">
+            <div class="split-grid">
+              <div class="diagram-box" id="svgContainer"></div>
+              <div>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Module Pin</th>
+                      <th>MCU Pin</th>
+                      <th>Electrical Note</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pinTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Math -->
+          <div class="tab-panel" id="tab-math">
+            <div class="card" style="background: var(--bg);" id="mathContent"></div>
+          </div>
+
+          <!-- Tab 3: Bring-up -->
+          <div class="tab-panel" id="tab-bringup">
+            <ul class="check-list" id="checklistContainer"></ul>
+            <div class="warn-box" id="debugTip"></div>
+          </div>
+
+          <!-- Tab 4: Code -->
+          <div class="tab-panel" id="tab-code">
+            <div class="code-wrap">
+              <button class="copy-btn" onclick="copyCode()">Copy Code</button>
+              <pre><code id="codeBlock"></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bench Calculators -->
+    <section id="calculators">
+      <div class="sec-head">
+        <h2>Quick Bench Calculators</h2>
+        <p>Run sanity checks before connecting sensors, LEDs, or battery packs to microcontroller pins.</p>
+      </div>
+
+      <div class="calc-grid">
+        <!-- Voltage Divider -->
+        <div class="card">
+          <h3>Voltage Divider (5V → 3.3V Safe ADC/GPIO)</h3>
+          <div class="field">
+            <label>Input Voltage Vin (V)</label>
+            <input type="number" id="vdVin" value="5.0" step="0.1" oninput="calcDivider()" />
+          </div>
+          <div class="field">
+            <label>Top Resistor R1 (kΩ)</label>
+            <input type="number" id="vdR1" value="10" step="0.1" oninput="calcDivider()" />
+          </div>
+          <div class="field">
+            <label>Bottom Resistor R2 (kΩ)</label>
+            <input type="number" id="vdR2" value="20" step="0.1" oninput="calcDivider()" />
+          </div>
+          <div class="result-box" id="vdOut">Vout = 3.33 V (Safe for 3.3V logic)</div>
+        </div>
+
+        <!-- LED / Optocoupler Resistor -->
+        <div class="card">
+          <h3>Series Current-Limiting Resistor</h3>
+          <div class="field">
+            <label>Supply / GPIO Voltage Vs (V)</label>
+            <input type="number" id="ledVs" value="3.3" step="0.1" oninput="calcLed()" />
+          </div>
+          <div class="field">
+            <label>Forward Voltage Drop Vf (V)</label>
+            <input type="number" id="ledVf" value="2.0" step="0.1" oninput="calcLed()" />
+          </div>
+          <div class="field">
+            <label>Target Current If (mA)</label>
+            <input type="number" id="ledIf" value="10" step="1" oninput="calcLed()" />
+          </div>
+          <div class="result-box" id="ledOut">R = 130 Ω (Use standard 150 Ω)</div>
+        </div>
+
+        <!-- Battery Runtime Estimator -->
+        <div class="card">
+          <h3>Node Battery Runtime Estimator</h3>
+          <div class="field">
+            <label>Battery Capacity (mAh)</label>
+            <input type="number" id="batCap" value="2200" step="50" oninput="calcBattery()" />
+          </div>
+          <div class="field">
+            <label>Average System Current (mA)</label>
+            <input type="number" id="batCur" value="85" step="5" oninput="calcBattery()" />
+          </div>
+          <div class="field">
+            <label>Usable Efficiency (%)</label>
+            <input type="number" id="batEff" value="80" step="5" oninput="calcBattery()" />
+          </div>
+          <div class="result-box" id="batOut">Est. Runtime: 20.7 hours</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Custom Idea to Hardware Blueprint -->
+    <section id="idea-builder">
+      <div class="sec-head">
+        <h2>Idea → Hardware Blueprint Generator</h2>
+        <p>Describe what you want to build and generate a structured bring-up plan immediately.</p>
+      </div>
+      <div class="card">
+        <div class="split-grid">
+          <div>
+            <div class="field">
+              <label>Project Title / Idea</label>
+              <input type="text" id="ideaTitle" placeholder="e.g., Smart Soil Moisture & Pump Controller" />
+            </div>
+            <div class="field">
+              <label>Target Controller</label>
+              <select id="ideaMcu">
+                <option value="ESP32 (3.3V logic, Wi-Fi/BLE)">ESP32 (3.3V logic, Wi-Fi/BLE)</option>
+                <option value="Arduino Uno / Nano (5V logic)">Arduino Uno / Nano (5V logic)</option>
+                <option value="STM32 Blue Pill (3.3V ARM Cortex-M3)">STM32 Blue Pill (3.3V ARM Cortex-M3)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Inputs &amp; Actuators</label>
+              <textarea id="ideaParts" rows="3" placeholder="e.g., Capacitive soil sensor (analog), OLED I2C display, 5V relay + DC water pump"></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="generateBlueprint()">Generate Hardware Plan</button>
+          </div>
+          <div>
+            <label style="font-size: 0.83rem; color: var(--muted);">Generated Engineering Checklist</label>
+            <div class="blueprint-out" id="blueprintOut">Fill in your idea on the left and click "Generate Hardware Plan" to get your power, pinout, and bring-up sequence.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Built for ECE &amp; Robotics Makers • Hosted on GitHub Pages • Turn an idea into hardware that actually works.
+    </div>
+  </footer>
+
+  <script>
+    const projects = {
+      esp32_env: {
+        title: "ESP32 + BME280 Environmental Node",
+        desc: "Reliable 3.3V I2C sensor acquisition with address verification and clean serial telemetry.",
+        tags: ["3.3V Logic", "I2C (0x76 / 0x77)", "ESP32 DevKit"],
+        svg: `
+          <svg width="100%" height="210" viewBox="0 0 420 210" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="25" width="145" height="160" rx="10" fill="#131c2e" stroke="#38bdf8" stroke-width="2"/>
+            <text x="92" y="52" fill="#e6edf7" font-size="13" font-family="monospace" text-anchor="middle" font-weight="bold">ESP32</text>
+            <text x="152" y="82" fill="#93a4bf" font-size="11" font-family="monospace" text-anchor="end">3V3</text>
+            <text x="152" y="108" fill="#93a4bf" font-size="11" font-family="monospace" text-anchor="end">GND</text>
+            <text x="152" y="134" fill="#93a4bf" font-size="11" font-family="monospace" text-anchor="end">GPIO 21</text>
+            <text x="152" y="160" fill="#93a4bf" font-size="11" font-family="monospace" text-anchor="end">GPIO 22</text>
+
+            <line x1="165" y1="78" x2="255" y2="78" stroke="#ef4444" stroke-width="2"/>
+            <line x1="165" y1="104" x2="255" y2="104" stroke="#64748b" stroke-width="2"/>
+            <line x1="165" y1="130" x2="255" y2="130" stroke="#22c55e" stroke-width="2"/>
+            <line x1="165" y1="156" x2="255" y2="156" stroke="#38bdf8" stroke-width="2"/>
+
+            <rect x="255" y="45" width="145" height="130" rx="10" fill="#131c2e" stroke="#22c55e" stroke-width="2"/>
+            <text x="327" y="66" fill="#e6edf7" font-size="13" font-family="monospace" text-anchor="middle" font-weight="bold">BME280</text>
+            <text x="268" y="82" fill="#fca5a5" font-size="11" font-family="monospace">VIN (3.3V)</text>
+            <text x="268" y="108" fill="#cbd5e1" font-size="11" font-family="monospace">GND</text>
+            <text x="268" y="134" fill="#86efac" font-size="11" font-family="monospace">SDA</text>
+            <text x="268" y="160" fill="#7dd3fc" font-size="11" font-family="monospace">SCL</text>
+          </svg>
+        `,
+        pins: [
+          ["VIN / VCC", "3V3", "Do NOT power a 3.3V bare BME280 from 5V."],
+          ["GND", "GND", "Common ground reference required."],
+          ["SDA", "GPIO 21", "Default ESP32 hardware I2C data line."],
+          ["SCL", "GPIO 22", "Default ESP32 hardware I2C clock line."]
+        ],
+        math: `
+          <h4 style="margin-bottom:0.5rem;">I2C Pull-Up &amp; Current Budget</h4>
+          <p style="color:var(--muted); margin-bottom:0.6rem;">
+            • <strong>Sensor Current Draw:</strong> ~3.6 µA during 1 Hz humidity/pressure/temp measurement (negligible load on ESP32 3.3V LDO).<br>
+            • <strong>Bus Pull-Ups:</strong> Most breakout boards include 4.7 kΩ–10 kΩ pull-ups to 3.3V. Sink current per line: <code>I = 3.3V / 4.7kΩ ≈ 0.70 mA</code> (well below the 3 mA I2C spec limit).
+          </p>
+        `,
+        checklist: [
+          "Measure 3.30V (±0.05V) across BME280 VIN and GND before uploading firmware.",
+          "Run an I2C scanner sketch first to confirm device responds at 0x76 (SDO→GND) or 0x77 (SDO→3V3).",
+          "Verify temperature reads ambient room value (not stuck at -140°C or 0.00°C)."
+        ],
+        debug: "Common Failure Mode: If I2C returns 0x00 or hangs, swap SDA/SCL or check if SDO is floating (tie SDO explicitly to GND for 0x76).",
+        code: `#include <Wire.h>
+#include <Adafruit_BME280.h>
+
+Adafruit_BME280 bme;
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(21, 22); // SDA = GPIO21, SCL = GPIO22
+
+  if (!bme.begin(0x76)) {
+    Serial.println("ERROR: BME280 not found at 0x76. Check wiring & SDO pin!");
+    while (1) delay(100);
+  }
+  Serial.println("BME280 online.");
+}
+
+void loop() {
+  Serial.printf("Temp: %.2f C | Humidity: %.1f %% | Pressure: %.1f hPa\\n",
+                bme.readTemperature(),
+                bme.readHumidity(),
+                bme.readPressure() / 100.0F);
+  delay(1000);
+}`
+      },
+
+      ultrasonic: {
+        title: "HC-SR04 Ultrasonic + 3.3V Voltage Divider",
+        desc: "Safe interfacing of a 5V ECHO pin into a 3.3V microcontroller without damaging GPIO.",
+        tags: ["5V Sensor → 3.3V MCU", "Resistor Divider", "Timing Capture"],
+        svg: `
+          <svg width="100%" height="210" viewBox="0 0 420 210" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="25" width="135" height="160" rx="10" fill="#131c2e" stroke="#38bdf8" stroke-width="2"/>
+            <text x="87" y="52" fill="#e6edf7" font-size="13" font-family="monospace" text-anchor="middle" font-weight="bold">ESP32</text>
+            <text x="142" y="85" fill="#93a4bf" font-size="11" font-family="monospace" text-anchor="end">VIN (5V)</text>
+            <text x="142" y="115" fill="#93a4bf" font-size="11" font-family="monospace" text-anchor="end">GPIO 5</text>
+            <text x="142" y="145" fill="#93a4bf" font-size="11" font-family="monospace" text-anchor="end">GPIO 18</text>
+            <text x="142" y="172" fill="#93a4bf" font-size="11" font-family="monospace" text-anchor="end">GND</text>
+
+            <line x1="155" y1="81" x2="270" y2="81" stroke="#ef4444" stroke-width="2"/>
+            <line x1="155" y1="111" x2="270" y2="111" stroke="#38bdf8" stroke-width="2"/>
+            <polyline points="155,141 210,141 210,141 270,141" fill="none" stroke="#f59e0b" stroke-width="2"/>
+            <rect x="195" y="131" width="32" height="18" rx="4" fill="#1e293b" stroke="#f59e0b"/>
+            <text x="211" y="143" fill="#fde68a" font-size="9" font-family="monospace" text-anchor="middle">1k/2k</text>
+            <line x1="155" y1="168" x2="270" y2="168" stroke="#64748b" stroke-width="2"/>
+
+            <rect x="270" y="45" width="130" height="135" rx="10" fill="#131c2e" stroke="#22c55e" stroke-width="2"/>
+            <text x="335" y="66" fill="#e6edf7" font-size="13" font-family="monospace" text-anchor="middle" font-weight="bold">HC-SR04</text>
+            <text x="282" y="85" fill="#fca5a5" font-size="11" font-family="monospace">VCC (5V)</text>
+            <text x="282" y="115" fill="#7dd3fc" font-size="11" font-family="monospace">TRIG</text>
+            <text x="282" y="145" fill="#fde68a" font-size="11" font-family="monospace">ECHO (5V)</text>
+            <text x="282" y="172" fill="#cbd5e1" font-size="11" font-family="monospace">GND</text>
+          </svg>
+        `,
+        pins: [
+          ["VCC", "5V (VIN)", "Standard HC-SR04 requires 5V to fire transducers reliably."],
+          ["TRIG", "GPIO 5", "3.3V HIGH exceeds 5V TTL threshold (2.0V), works directly."],
+          ["ECHO", "GPIO 18 via Divider", "5V → 1kΩ → GPIO 18 → 2kΩ → GND clamps pulse to 3.33V."],
+          ["GND", "GND", "Shared return path for trigger & echo pulse."]
+        ],
+        math: `
+          <h4 style="margin-bottom:0.5rem;">ECHO Level-Shift &amp; Time-of-Flight Math</h4>
+          <p style="color:var(--muted);">
+            • <strong>Divider Output:</strong> <code>V_GPIO = 5V × (2kΩ / (1kΩ + 2kΩ)) = 3.33V</code> (protects non-5V-tolerant ESP32 pins).<br>
+            • <strong>Distance Equation:</strong> Speed of sound ≈ 343 m/s = 0.0343 cm/µs. Since pulse travels out and back: <code>Distance (cm) = (duration_µs × 0.0343) / 2</code>.
+          </p>
+        `,
+        checklist: [
+          "Confirm 5.0V at HC-SR04 VCC (running at 3.3V causes erratic 0 cm readings).",
+          "Check divider junction voltage before plugging into GPIO 18.",
+          "Add a 30 ms timeout to pulseIn() so a missed echo never freezes your main loop."
+        ],
+        debug: "Common Failure Mode: Readings stuck at 0 cm usually mean VCC is connected to 3.3V instead of 5V, or ECHO and TRIG wires are swapped.",
+        code: `const int TRIG_PIN = 5;
+const int ECHO_PIN = 18;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+  digitalWrite(TRIG_PIN, LOW);
+}
+
+void loop() {
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  // 30,000 us timeout (~5 meters max range)
+  long duration = pulseIn(ECHO_PIN, HIGH, 30000);
+  if (duration == 0) {
+    Serial.println("Out of range / no echo");
+  } else {
+    float distanceCm = (duration * 0.0343f) / 2.0f;
+    Serial.printf("Distance: %.1f cm\\n", distanceCm);
+  }
+  delay(100);
+}`
+      },
+
+      motor_pid: {
+        title: "DC Motor + L298N Driver + Separate Power Rail",
+        desc: "Clean PWM speed control isolated from microcontroller brownouts.",
+        tags: ["PWM Control", "Isolated Motor Supply", "Common Ground"],
+        svg: `
+          <svg width="100%" height="210" viewBox="0 0 420 210" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="30" width="130" height="150" rx="10" fill="#131c2e" stroke="#38bdf8" stroke-width="2"/>
+            <text x="85" y="55" fill="#e6edf7" font-size="13" font-family="monospace" text-anchor="middle" font-weight="bold">MCU</text>
+            <text x="138" y="88" fill="#93a4bf" font-size="11" font-family="monospace" text-anchor="end">PWM (ENA)</text>
+            <text x="138" y="116" fill="#93a4bf" font-size="11" font-family="monospace" text-anchor="end">IN1</text>
+            <text x="138" y="144" fill="#93a4bf" font-size="11" font-family="monospace" text-anchor="end">IN2</text>
+            <text x="138" y="168" fill="#93a4bf" font-size="11" font-family="monospace" text-anchor="end">GND</text>
+
+            <line x1="150" y1="84" x2="250" y2="84" stroke="#38bdf8" stroke-width="2"/>
+            <line x1="150" y1="112" x2="250" y2="112" stroke="#22c55e" stroke-width="2"/>
+            <line x1="150" y1="140" x2="250" y2="140" stroke="#22c55e" stroke-width="2"/>
+            <line x1="150" y1="164" x2="250" y2="164" stroke="#94a3b8" stroke-width="2.5"/>
+
+            <rect x="250" y="30" width="150" height="150" rx="10" fill="#131c2e" stroke="#f59e0b" stroke-width="2"/>
+            <text x="325" y="55" fill="#e6edf7" font-size="13" font-family="monospace" text-anchor="middle" font-weight="bold">L298N + Motor</text>
+            <text x="262" y="88" fill="#7dd3fc" font-size="11" font-family="monospace">ENA (No Jumper)</text>
+            <text x="262" y="116" fill="#86efac" font-size="11" font-family="monospace">IN1</text>
+            <text x="262" y="144" fill="#86efac" font-size="11" font-family="monospace">IN2</text>
+            <text x="262" y="168" fill="#fca5a5" font-size="11" font-family="monospace">GND + 9V-12V Bat</text>
+          </svg>
+        `,
+        pins: [
+          ["ENA", "GPIO 25 (PWM)", "Remove the 5V jumper on ENA to enable variable speed."],
+          ["IN1 / IN2", "GPIO 26 / 27", "Sets H-bridge direction (HIGH/LOW vs LOW/HIGH)."],
+          ["12V VMS", "External Battery (+)", "Never power motors from the MCU 5V/3.3V pin."],
+          ["GND", "Battery (-) + MCU GND", "Star-ground connection prevents MCU resets."]
+        ],
+        math: `
+          <h4 style="margin-bottom:0.5rem;">Driver Voltage Drop &amp; Stall Margin</h4>
+          <p style="color:var(--muted);">
+            • <strong>BJT Drop Compensation:</strong> L298N drops ~1.8V–2.2V across internal Darlington pairs. Supply a 7.4V–9V pack if your DC motor needs 6V at full speed.<br>
+            • <strong>Deadband:</strong> Small DC gearmotors typically require <code>dutyCycle ≥ 90/255 (~35%)</code> to overcome static brush friction.
+          </p>
+        `,
+        checklist: [
+          "Disconnect motor leads and verify IN1/IN2 LEDs toggle cleanly with code.",
+          "Confirm battery GND and MCU GND are tied together.",
+          "Place a 100 µF electrolytic + 0.1 µF ceramic capacitor across the motor supply terminals."
+        ],
+        debug: "Common Failure Mode: If the microcontroller reboots every time the motor starts, motor inrush current is sagging your logic rail—separate the battery from USB/logic power.",
+        code: `const int ENA = 25;
+const int IN1 = 26;
+const int IN2 = 27;
+
+void setup() {
+  pinMode(ENA, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+}
+
+void setMotor(int speedVal) {
+  // speedVal: -255 to +255
+  if (speedVal > 0) {
+    digitalWrite(IN1, HIGH);
+    digitalWrite(IN2, LOW);
+    analogWrite(ENA, constrain(speedVal, 0, 255));
+  } else if (speedVal < 0) {
+    digitalWrite(IN1, LOW);
+    digitalWrite(IN2, HIGH);
+    analogWrite(ENA, constrain(-speedVal, 0, 255));
+  } else {
+    digitalWrite(IN1, LOW);
+    digitalWrite(IN2, LOW);
+    analogWrite(ENA, 0);
+  }
+}
+
+void loop() {
+  setMotor(160);  // Forward ~63% duty
+  delay(2000);
+  setMotor(0);    // Coast stop
+  delay(1000);
+  setMotor(-160); // Reverse
+  delay(2000);
+}`
+      }
+    };
+
+    let currentProject = "esp32_env";
+
+    function renderProject(key) {
+      currentProject = key;
+      const p = projects[key];
+      document.getElementById("projTitle").textContent = p.title;
+      document.getElementById("projDesc").textContent = p.desc;
+      document.getElementById("projTags").innerHTML = p.tags.map(t => `<span class="tag">${t}</span>`).join("");
+      document.getElementById("svgContainer").innerHTML = p.svg;
+      document.getElementById("pinTableBody").innerHTML = p.pins.map(row =>
+        `<tr><td><code>${row[0]}</code></td><td><code>${row[1]}</code></td><td>${row[2]}</td></tr>`
+      ).join("");
+      document.getElementById("mathContent").innerHTML = p.math;
+      document.getElementById("checklistContainer").innerHTML = p.checklist.map(item =>
+        `<li><input type="checkbox" /> <span>${item}</span></li>`
+      ).join("");
+      document.getElementById("debugTip").textContent = p.debug;
+      document.getElementById("codeBlock").textContent = p.code;
+    }
+
+    document.getElementById("projectPills").addEventListener("click", (e) => {
+      if (!e.target.classList.contains("pill")) return;
+      document.querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      renderProject(e.target.dataset.proj);
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(panel => panel.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function copyCode() {
+      const code = document.getElementById("codeBlock").textContent;
+      navigator.clipboard.writeText(code);
+      const btn = document.querySelector(".copy-btn");
+      btn.textContent = "Copied!";
+      setTimeout(() => btn.textContent = "Copy Code", 1500);
+    }
+
+    function calcDivider() {
+      const vin = parseFloat(document.getElementById("vdVin").value) || 0;
+      const r1 = parseFloat(document.getElementById("vdR1").value) || 0;
+      const r2 = parseFloat(document.getElementById("vdR2").value) || 0;
+      if (r1 + r2 <= 0) return;
+      const vout = vin * (r2 / (r1 + r2));
+      const status = vout <= 3.35 ? "Safe for 3.3V logic" : "WARNING: Exceeds 3.3V!";
+      document.getElementById("vdOut").textContent = `Vout = ${vout.toFixed(2)} V (${status})`;
+    }
+
+    function calcLed() {
+      const vs = parseFloat(document.getElementById("ledVs").value) || 0;
+      const vf = parseFloat(document.getElementById("ledVf").value) || 0;
+      const iMa = parseFloat(document.getElementById("ledIf").value) || 0;
+      if (iMa <= 0 || vs <= vf) {
+        document.getElementById("ledOut").textContent = "Check that Vs > Vf and If > 0";
+        return;
+      }
+      const r = (vs - vf) / (iMa / 1000);
+      document.getElementById("ledOut").textContent = `R = ${r.toFixed(1)} Ω (Pick next higher standard value)`;
+    }
+
+    function calcBattery() {
+      const cap = parseFloat(document.getElementById("batCap").value) || 0;
+      const cur = parseFloat(document.getElementById("batCur").value) || 0;
+      const eff = (parseFloat(document.getElementById("batEff").value) || 80) / 100;
+      if (cur <= 0) return;
+      const hrs = (cap * eff) / cur;
+      document.getElementById("batOut").textContent = `Est. Runtime: ${hrs.toFixed(1)} hours`;
+    }
+
+    function generateBlueprint() {
+      const title = document.getElementById("ideaTitle").value.trim() || "Custom Embedded Prototype";
+      const mcu = document.getElementById("ideaMcu").value;
+      const parts = document.getElementById("ideaParts").value.trim() || "Sensors + Actuators";
+      const is3v3 = mcu.includes("3.3V");
+
+      const plan = `PROJECT: ${title}
+CONTROLLER: ${mcu}
+SUBSYSTEMS: ${parts}
+
+1. POWER & LEVEL BOUNDARY:
+- ${is3v3 ? "Verify all sensor signal lines are 3.3V-safe; add resistor dividers or level shifters on any 5V outputs." : "Verify 3.3V sensors (like OLED/BME280) receive 3.3V VCC, not 5V."}
+- Isolate any motors, relays, or solenoids on a separate power rail with shared GND and flyback protection.
+
+2. BENCH BRING-UP ORDER:
+- Step A: Power MCU alone and confirm USB serial upload + heartbeat blink.
+- Step B: Connect input sensors only and print raw calibrated values to Serial Monitor.
+- Step C: Connect output actuators/relays and verify switching thresholds without brownouts.
+
+3. DOCUMENTATION READY FOR GITHUB:
+- Save pinout table, schematic screenshot, and minimal test sketch inside /projects/${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}/`;
+
+      document.getElementById("blueprintOut").textContent = plan;
+    }
+
+    // Initialize default view
+    renderProject("esp32_env");
+  </script>
+</body>
+</html>
